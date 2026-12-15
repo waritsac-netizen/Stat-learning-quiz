@@ -1,0 +1,121 @@
+{
+  "entities": {
+    "GameSubmission": {
+      "title": "GameSubmission",
+      "description": "Minimal unauthenticated session summary document submitted upon completing a Calculation Arena or Concept & Intuition Blitz session.",
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "integer",
+          "enum": [1],
+          "description": "Schema version identifier for gameSubmissions documents."
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "description": "Self-entered student identifier (pseudonymous label, not independently verified)."
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "description": "Client-generated UUID/identifier for idempotent create-only submission; not an auth token."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["calculation", "concept"],
+          "description": "Completed game mode."
+        },
+        "topicSelection": {
+          "type": "string",
+          "enum": ["central_tendency", "variability", "mixed"],
+          "description": "Topic filter selected at game setup."
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["basic", "intermediate", "advanced"],
+          "description": "Difficulty level selected at game setup."
+        },
+        "questionCount": {
+          "type": "integer",
+          "enum": [5, 10],
+          "description": "Number of questions in the session (5 or 10)."
+        },
+        "correctCount": {
+          "type": "integer",
+          "description": "Count of correctly answered questions (0..questionCount)."
+        },
+        "incorrectCount": {
+          "type": "integer",
+          "description": "Count of incorrectly answered questions (0..questionCount)."
+        },
+        "timedOutCount": {
+          "type": "integer",
+          "description": "Count of timed-out questions (0..questionCount)."
+        },
+        "hintCount": {
+          "type": "integer",
+          "description": "Count of questions where a hint was used (0..questionCount)."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Total integer score earned in the session (0..questionCount * 100)."
+        },
+        "accuracy": {
+          "type": "integer",
+          "description": "Session accuracy percentage rounded to integer (0..100)."
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Total active session duration in seconds (0..3600)."
+        },
+        "topicStats": {
+          "type": "object",
+          "description": "Aggregated topic performance counts strictly keyed by central_tendency and variability."
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp set via serverTimestamp() and enforced as request.time."
+        },
+        "appVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9._-]+$",
+          "description": "Client application version string."
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "studentId",
+        "sessionId",
+        "mode",
+        "topicSelection",
+        "difficulty",
+        "questionCount",
+        "correctCount",
+        "incorrectCount",
+        "timedOutCount",
+        "hintCount",
+        "score",
+        "accuracy",
+        "durationSeconds",
+        "topicStats",
+        "completedAt",
+        "appVersion"
+      ]
+    }
+  },
+  "firestore": {
+    "/gameSubmissions/{submissionId}": {
+      "schema": {
+        "$ref": "#/entities/GameSubmission"
+      },
+      "description": "Create-only collection storing minimal session summary documents for V1 (reads, updates, and deletes denied to all clients)."
+    }
+  }
+}

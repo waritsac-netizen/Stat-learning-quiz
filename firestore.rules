@@ -1,0 +1,139 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 8
+        && id.size() <= 64
+        && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidTopicStat(stat, maxCount) {
+      return stat is map
+        && stat.keys().hasAll(['total', 'correct', 'accuracy'])
+        && stat.keys().hasOnly(['total', 'correct', 'accuracy'])
+        && stat.total is int
+        && stat.total >= 0
+        && stat.total <= maxCount
+        && stat.correct is int
+        && stat.correct >= 0
+        && stat.correct <= stat.total
+        && stat.accuracy is int
+        && stat.accuracy >= 0
+        && stat.accuracy <= 100;
+    }
+
+    function isValidGameSubmission(data, submissionId) {
+      return data.keys().hasAll([
+          'schemaVersion',
+          'studentId',
+          'sessionId',
+          'mode',
+          'topicSelection',
+          'difficulty',
+          'questionCount',
+          'correctCount',
+          'incorrectCount',
+          'timedOutCount',
+          'hintCount',
+          'score',
+          'accuracy',
+          'durationSeconds',
+          'topicStats',
+          'completedAt',
+          'appVersion'
+        ])
+        && data.keys().hasOnly([
+          'schemaVersion',
+          'studentId',
+          'sessionId',
+          'mode',
+          'topicSelection',
+          'difficulty',
+          'questionCount',
+          'correctCount',
+          'incorrectCount',
+          'timedOutCount',
+          'hintCount',
+          'score',
+          'accuracy',
+          'durationSeconds',
+          'topicStats',
+          'completedAt',
+          'appVersion'
+        ])
+        && data.schemaVersion is int
+        && data.schemaVersion == 1
+        && data.studentId is string
+        && data.studentId.size() >= 1
+        && data.studentId.size() <= 32
+        && data.studentId.matches('^[A-Za-z0-9._-]+$')
+        && data.sessionId is string
+        && data.sessionId.size() >= 8
+        && data.sessionId.size() <= 64
+        && data.sessionId.matches('^[a-zA-Z0-9_-]+$')
+        && data.sessionId == submissionId
+        && data.mode is string
+        && data.mode in ['calculation', 'concept']
+        && data.topicSelection is string
+        && data.topicSelection in ['central_tendency', 'variability', 'mixed']
+        && data.difficulty is string
+        && data.difficulty in ['basic', 'intermediate', 'advanced']
+        && data.questionCount is int
+        && data.questionCount in [5, 10]
+        && data.correctCount is int
+        && data.correctCount >= 0
+        && data.correctCount <= data.questionCount
+        && data.incorrectCount is int
+        && data.incorrectCount >= 0
+        && data.incorrectCount <= data.questionCount
+        && data.timedOutCount is int
+        && data.timedOutCount >= 0
+        && data.timedOutCount <= data.questionCount
+        && (data.correctCount + data.incorrectCount + data.timedOutCount) == data.questionCount
+        && data.hintCount is int
+        && data.hintCount >= 0
+        && data.hintCount <= data.questionCount
+        && data.score is int
+        && data.score >= 0
+        && data.score <= data.questionCount * 100
+        && data.accuracy is int
+        && data.accuracy >= 0
+        && data.accuracy <= 100
+        && data.durationSeconds is int
+        && data.durationSeconds >= 0
+        && data.durationSeconds <= 3600
+        && data.topicStats is map
+        && data.topicStats.keys().hasAll(['central_tendency', 'variability'])
+        && data.topicStats.keys().hasOnly(['central_tendency', 'variability'])
+        && isValidTopicStat(data.topicStats.central_tendency, data.questionCount)
+        && isValidTopicStat(data.topicStats.variability, data.questionCount)
+        && (data.topicStats.central_tendency.total + data.topicStats.variability.total) == data.questionCount
+        && (data.topicSelection != 'central_tendency' || data.topicStats.variability.total == 0)
+        && (data.topicSelection != 'variability' || data.topicStats.central_tendency.total == 0)
+        && data.completedAt == request.time
+        && data.appVersion is string
+        && data.appVersion.size() >= 1
+        && data.appVersion.size() <= 24
+        && data.appVersion.matches('^[a-zA-Z0-9._-]+$');
+    }
+
+    // Create-only minimal session summaries; reads, updates, and deletes denied
+    match /gameSubmissions/{submissionId} {
+      allow read, update, delete: if false;
+      allow create: if isValidId(submissionId)
+        && isValidGameSubmission(incoming(), submissionId);
+    }
+  }
+}

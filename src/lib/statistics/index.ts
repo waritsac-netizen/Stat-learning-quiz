@@ -1,0 +1,45 @@
+export {
+  calculateCountAndSum,
+  calculateMean,
+  calculateMedian,
+  calculateMode,
+  sortAscending,
+} from './core';
+export type {
+  CountAndSumResult,
+  DeviationTerm,
+  IqrResult,
+  MeanResult,
+  MedianResult,
+  ModeAnswerCheckResult,
+  ModeFrequencyEntry,
+  ModeResult,
+  ModeStatus,
+  NumericAnswerCheckResult,
+  NumericInputParseResult,
+  QuartilesResult,
+  RangeResult,
+  SiqrResult,
+  StandardDeviationResult,
+  StatisticsErrorCode,
+  StatisticsScope,
+  VarianceResult,
+} from './types';
+export {
+  assertValidDataset,
+  assertValidScope,
+  checkNumericAnswer,
+  formatStatisticForDisplay,
+  isWithinNumericTolerance,
+  normalizeAndParseNumericInput,
+  NUMERIC_ANSWER_TOLERANCE,
+  StatisticsValidationError,
+} from './validation';
+export {
+  calculateIqr,
+  calculateQuartiles,
+  calculateRange,
+  calculateSiqr,
+  calculateStandardDeviation,
+  calculateVariance,
+} from './variability';

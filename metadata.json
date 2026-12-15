@@ -1,0 +1,6 @@
+{
+  "name": "IE311 Statistics Learning Game",
+  "description": "Educational quiz and calculation practice game for IE311 Probability and Engineering Statistics covering Central Tendency and Variability.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
